@@ -1,0 +1,17 @@
+---
+# Reads the kubeconfig of the first server and returns it as secret output 'kube_conf'.
+# k3s writes 127.0.0.1 as server address, replaced by the address of the first server.
+- name: Read kubeconfig of the first server
+  ansible.builtin.slurp:
+    src: /etc/rancher/k3s/k3s.yaml
+  register: kube_conf_slurp
+  no_log: true
+
+- name: Return kubeconfig as secret output
+  ansible.builtin.set_stats:
+    data:
+      slm_secret_outputs:
+        kube_conf: >-
+          {{ kube_conf_slurp.content | b64decode
+             | replace('https://127.0.0.1:6443', 'https://' ~ (ansible_host | default(inventory_hostname)) ~ ':6443') }}
+  no_log: true

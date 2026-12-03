@@ -1,0 +1,5 @@
+---
+# Source of truth for the image ghcr.io/eclipse-slm/ansible-ee-k3s
+# (SLM: ansible_service/ee/capabilities/k3s). Nothing is installed at job start.
+collections:
+  - name: kubernetes.core

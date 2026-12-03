@@ -1,7 +1,7 @@
 ---
 - set_fact:
     scale_down_node_names: "{{ scale_down_node_names | default ([]) + [ hostvars[item].ansible_hostname ] }}"
-  loop: "{{ groups['scale_down_host'] }}"
+  loop: "{{ groups['scale_target'] }}"
 
 - name: Cordon node
   ansible.builtin.shell: "/usr/local/bin/kubectl cordon {{ item }}"

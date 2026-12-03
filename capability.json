@@ -10,52 +10,70 @@
   ],
   "actions": {
     "INSTALL": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "INSTALL",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "install.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     },
     "UNINSTALL": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "UNINSTALL",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "uninstall.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     },
     "SCALE_UP": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "SCALE_UP",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "scaleup.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     },
     "SCALE_DOWN": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "SCALE_DOWN",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "scaledown.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     },
     "DEPLOY": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "DEPLOY",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "deploy.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     },
     "UNDEPLOY": {
-      "actionClass": "AwxAction",
+      "actionClass": "AnsibleAction",
       "actionType": "UNDEPLOY",
-      "awxRepo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "awxBranch": "1.0.0",
+      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
+      "ref": "1.0.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
       "playbook": "undeploy.yml",
-      "connectionTypes": ["ssh"]
+      "connectionTypes": [
+        "ssh"
+      ]
     }
   },
   "supportedDeploymentTypes": [
@@ -67,7 +85,8 @@
       "name": "k3s_server",
       "minNumber": 3,
       "scalable": false
-    }, {
+    },
+    {
       "prettyName": "Agent",
       "name": "k3s_agent",
       "minNumber": 1,
