@@ -1,6 +1,7 @@
 {
   "id": "21afb100-01f9-4915-9c8c-bf9afc032c01",
   "capabilityClass": "DeploymentCapability",
+  "playbookContract": "1.0",
   "name": "K3s",
   "logo": "mdi-alpha-k-box-outline",
   "type": [
@@ -12,9 +13,7 @@
     "INSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "INSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "install.yml",
       "connectionTypes": [
         "ssh"
@@ -23,9 +22,7 @@
     "UNINSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "UNINSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "uninstall.yml",
       "connectionTypes": [
         "ssh"
@@ -34,9 +31,7 @@
     "SCALE_UP": {
       "actionClass": "AnsibleAction",
       "actionType": "SCALE_UP",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "scaleup.yml",
       "connectionTypes": [
         "ssh"
@@ -45,9 +40,7 @@
     "SCALE_DOWN": {
       "actionClass": "AnsibleAction",
       "actionType": "SCALE_DOWN",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "scaledown.yml",
       "connectionTypes": [
         "ssh"
@@ -56,9 +49,7 @@
     "DEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "DEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "deploy.yml",
       "connectionTypes": [
         "ssh"
@@ -67,9 +58,7 @@
     "UNDEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "UNDEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-k3s",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}",
       "playbook": "undeploy.yml",
       "connectionTypes": [
         "ssh"
