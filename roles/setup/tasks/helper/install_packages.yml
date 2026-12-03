@@ -1,6 +1,6 @@
 ---
-- name: Install pip (Ubuntu)
-  when: ansible_facts['distribution'] == 'Ubuntu'
+- name: Install pip (Ubuntu, Debian, Raspbian)
+  when: ansible_facts['os_family'] == 'Debian'
   ansible.builtin.apt:
     update_cache: yes
     pkg:
@@ -29,16 +29,26 @@
           - python3-setuptools
           - python2-setuptools
 
-- name: Install pip-kubernetes (not Ubuntu 24)
-  when: ansible_facts['distribution'] != 'Ubuntu' and ansible_facts['distribution_major_version'] != '24'
+# The Python package 'kubernetes' is needed on the first server by the kubernetes.core modules of DEPLOY / UNDEPLOY.
+# Interpreters marked as externally managed (PEP 668, e.g. Ubuntu >= 24.04, Debian >= 12) refuse 'pip install' into
+# the system site-packages; there the distribution package python3-kubernetes is installed instead.
+- name: Check whether the system Python is externally managed (PEP 668)
+  ansible.builtin.stat:
+    path: "/usr/lib/python{{ ansible_facts['python']['version']['major'] }}.{{ ansible_facts['python']['version']['minor'] }}/EXTERNALLY-MANAGED"
+  register: setup_python_externally_managed
+
+- name: Install the Python package kubernetes (pip)
+  when: not setup_python_externally_managed.stat.exists
   ansible.builtin.pip:
     name:
       - kubernetes
     executable: pip3
 
-- name: Install pip-kubernetes (Ubuntu 24)
-  when: ansible_facts['distribution'] == 'Ubuntu' and ansible_facts['distribution_major_version'] == '24'
+- name: Install the Python package kubernetes (apt, externally managed Python)
+  when:
+    - setup_python_externally_managed.stat.exists
+    - ansible_facts['os_family'] == 'Debian'
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
     pkg:
       - python3-kubernetes
