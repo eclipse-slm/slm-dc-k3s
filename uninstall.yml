@@ -1,19 +1,11 @@
 ---
-- name: "Create inventory with target host(s)"
-  hosts: localhost
-  connection: local
-  gather_facts: no
-  tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
-
+# Contract: ansible_service. All cluster members are in the group of their member type.
 - name: Uninstall k3s server/agent
   hosts: k3s_server:k3s_agent
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: Include K3s uninstall.yml
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: uninstall.yml

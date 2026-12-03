@@ -1,46 +1,34 @@
 ---
-- name: "Create inventory with target host(s)"
+# Contract: ansible_service. The existing members are in the groups of their member type (k3s_server, k3s_agent),
+# the host to add is additionally in the group scale_target.
+- name: Check inventory
   hosts: localhost
-  connection: local
-  gather_facts: no
+  gather_facts: false
   tasks:
-    - name: Check that all required variables are available
+    - name: Check that the cluster servers and the scale target are available
       ansible.builtin.assert:
         that:
-          - (keycloak_token is defined) and (keycloak_token|length > 0)
-          - (supported_connection_types is defined) and (supported_connection_types|length > 0)
-          - (resource_service_id is defined) and (resource_service_id|length > 0)
-          - (resource_to_add_service_id is defined) and (resource_to_add_service_id|length > 0)
-    - name: (1) Use inventory Helper to setup cluster ansible inventory
-      ansible.builtin.import_role:
-        name: inventory_helper
-      vars:
-        service_name: "{{ resource_service_id }}"
-        extra_groups: []
-    - name: (2) Use inventory Helper to setup target_host ansible inventory
-      ansible.builtin.import_role:
-        name: inventory_helper
-      vars:
-        service_name: "{{ resource_to_add_service_id }}"
-        extra_groups: ["target_host", "k8s_node"]
-    - name: List group 'target_host'
-      debug:
-        msg: "{{ groups['target_host'] }}"
+          - "'k3s_server' in groups"
+          - groups['k3s_server'] | length > 0
+          - "'scale_target' in groups"
+          - groups['scale_target'] | length > 0
+        fail_msg: "The inventory needs hosts in the groups 'k3s_server' and 'scale_target'"
 
-- name: "Gather facts"
+- name: Gather facts of the K3s servers
   hosts: k3s_server
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
-    - debug:
-        msg: Gather facts of k3s server
+    - name: Facts of the K3s servers gathered
+      ansible.builtin.debug:
+        msg: "Gathered facts of k3s server {{ inventory_hostname }}"
 
 - name: Scale Up
-  hosts: target_host
-  gather_facts: yes
-  become: yes
+  hosts: scale_target
+  gather_facts: true
+  become: true
   tasks:
     - name: Include K3s setup setup_agent.yml
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_agent.yml

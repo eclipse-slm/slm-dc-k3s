@@ -1,39 +1,55 @@
 ---
-- name: "Create inventory with target host(s)"
+# Contract: ansible_service (see docs/development/playbook-migration.md of the SLM)
+#   Every cluster member is in the inventory group of its member type (k3s_server, k3s_agent) and in the group ssh.
+#   The first host of k3s_server (request order) is the first server, which initialises the cluster.
+#   Result: the kubeconfig is returned as secret output 'kube_conf' (slm_secret_outputs).
+- name: Check inventory
   hosts: localhost
-  connection: local
-  gather_facts: no
+  gather_facts: false
   tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
+    - name: Check that the cluster has at least one server
+      ansible.builtin.assert:
+        that:
+          - "'k3s_server' in groups"
+          - groups['k3s_server'] | length > 0
+        fail_msg: "The inventory has no hosts in the group 'k3s_server'"
 
 - name: Setup first K3s Server
   hosts: k3s_server[0]
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: Include K3s setup_server_first.yml
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_server_first.yml
 
 - name: Setup other K3s Server
   hosts: k3s_server[1:]
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: Include K3s setup_server_other.yml
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_server_other.yml
 
 - name: Setup Agents
   hosts: k3s_agent
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: Include K3s setup setup_agent.yml
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_agent.yml
+
+- name: Return kubeconfig
+  hosts: k3s_server[0]
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Include K3s kube_conf.yml
+      ansible.builtin.include_role:
+        name: setup
+        tasks_from: kube_conf.yml
