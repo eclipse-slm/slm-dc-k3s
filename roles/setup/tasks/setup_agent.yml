@@ -25,7 +25,7 @@
   register: node_token_slurp
 
 - set_fact:
-    ip_first_server: "{{ hostvars[ (groups['k3s_server'] | first) ]['ansible_default_ipv4']['address'] }}"
+    ip_first_server: "{{ hostvars[groups['k3s_server'] | first]['ansible_facts']['default_ipv4']['address'] }}"
     k3s_token: "{{ node_token_slurp['content'] | b64decode | trim }}"
 
 - name: Check status of k3s folder in /var
