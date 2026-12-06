@@ -136,8 +136,9 @@ address `https://127.0.0.1:6443` by the address of the first server.
 The playbooks of this capability run in their own execution environment image
 `ghcr.io/eclipse-slm/ansible-ee-k3s`, defined in the directory `execution-environment/`:
 
-- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (pinned via
-  `ARG BASE_IMAGE`; the base image is versioned independently of the SLM) and installs the files below; nothing is installed at job start.
+- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/slm-ansible-service/ee-base:2.22-1`
+  (ansible-core 2.22, Python 3.13; pinned via `ARG BASE_IMAGE`; the base image is versioned independently of the SLM)
+  and installs the files below; nothing is installed at job start.
 - `requirements.txt` (Python packages), `requirements.yml` (collections), `roles.yml` (roles): exactly what the
   playbooks of this repository need. Keep them in sync with `collections/requirements.yml` and
   `roles/requirements.yml`.
@@ -147,6 +148,11 @@ The image is built by the workflow `.github/workflows/build-execution-environmen
 builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-k3s:${capability.version}`; the SLM replaces the placeholder with the imported tag, so
 playbooks and image always have the same version.
+
+ansible-core 2.22 requires **Python 3.9 or newer on the target hosts**. Hosts whose system Python is older (Ubuntu
+20.04 and 18.04, CentOS 8 and 7) need a newer Python (e.g. built by the role `slm-ansible-role-python`) and
+`ansible_python_interpreter` pointing to it. Capability versions up to 1.1.x run on the base image
+`ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (ansible-core 2.17, Python 3.7 or newer on the targets).
 
 ## Tests
 
@@ -196,6 +202,7 @@ with their own kernels (cgroups, kernel modules, iptables of the cluster network
 | 1.3.0 | 1.0.0 | – | AWX based execution |
 | 1.4.0 | – | – | not part of the default import |
 | 1.5.0 | 1.1.0 | 1.0 | `ansible_service`; development import |
+| 1.5.0 | `main` (next release) | 1.0 | `ansible_service`; ansible-core 2.22 (targets need Python >= 3.9) |
 
 From SLM 1.5.0 on, compatibility follows the playbook contract (`playbookContract` in `capability.json`): a capability
 is compatible if its contract has the same major version as the one of the SLM and a minor version less than or equal
