@@ -1,8 +1,9 @@
 ---
-- name: Create cgroup memory (Raspbian only)
-  when:
-    - ansible_facts['lsb']['id'] is defined
-    - ansible_facts['lsb']['id'] | lower == 'raspbian'
+- name: Check if device is Raspberry Pi
+  ansible.builtin.include_tasks: helper/is_raspi.yml
+
+- name: Create cgroup memory (Raspberry Pi only)
+  when: is_raspberry_pi | bool
   ansible.builtin.include_tasks: helper/create_cgroup_memory.yml
 
 - name: Disable firewalld (CentOS only)
