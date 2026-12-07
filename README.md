@@ -17,8 +17,10 @@ it with its node token and its default IPv4 address.
 ### Actions
 
 - **INSTALL** (`install.yml`, role `setup`): on all hosts, downloads the official installer from `https://get.k3s.io`;
-  on Raspberry Pi / Raspbian, adds `cgroup_enable=memory cgroup_memory=1` to `/boot/cmdline.txt` and reboots if
-  needed; on CentOS, stops `firewalld`.
+  on a Raspberry Pi (device-tree model, `/etc/rpi-issue` or `lsb_release` id `Raspbian`) whose memory cgroup
+  controller is disabled, adds `cgroup_memory=1 cgroup_enable=memory` to `/boot/firmware/cmdline.txt` (Raspberry Pi
+  OS 12+ and Ubuntu; `/boot/cmdline.txt` on older Raspberry Pi OS) and reboots the host, only if the parameters were
+  added; on CentOS, stops `firewalld`.
   - first server: installs pip and the Python package `kubernetes` (needed by DEPLOY / UNDEPLOY) and installs K3s with
     `server --cluster-init`,
   - other servers: join as `server`,
@@ -40,8 +42,11 @@ it with its node token and its default IPv4 address.
 `scale_target` is the inventory group of the host that is added or removed by a scale job; the other cluster members
 are only in the groups of their member type. Scaling only applies to agents.
 
-Molecule scenarios: Ubuntu 18.04 - 22.04, CentOS 7 / 8, Raspbian; tested on Jenkins: see [Tests](#tests). The capability
-supports the deployment type `KUBERNETES`; all hosts use the connection type `ssh`.
+Supported targets: hosts with Python 3.9 or newer (ansible-core 2.22), tested on Jenkins with Ubuntu 22.04 (see
+[Tests](#tests)); Raspberry Pi OS is supported but not tested automatically. Ubuntu 18.04 / 20.04 and CentOS 7 / 8 ship
+an older Python: they are no longer tested and only work with a newer Python installed first (see [Execution
+environment](#execution-environment)); their molecule scenarios are kept but not run. The capability supports the
+deployment type `KUBERNETES`; all hosts use the connection type `ssh`.
 
 ### Parameters
 
@@ -189,11 +194,10 @@ with their own kernels (cgroups, kernel modules, iptables of the cluster network
 | Operating system | Jenkins (vSphere VMs) | GitHub Actions (containers) |
 |---|---|---|
 | Ubuntu 22.04 | ✓ template `ubuntu-22-04` | – |
-| Ubuntu 20.04 | ✓ template `ubuntu-20-04` | – |
-| Ubuntu 18.04 | ✓ template `ubuntu-18-04` | – |
-| CentOS 8 | ✓ template `centos-stream-8` | – |
-| CentOS 7 | ✓ template `centos-7` | – |
-| Raspbian, Ubuntu 21.10 | – (scenarios exist, not in the `Jenkinsfile`) | – |
+| Raspbian | – (scenarios exist, not in the `Jenkinsfile`) | – |
+| Ubuntu 18.04 / 20.04 / 21.10, CentOS 7 / 8 | – (no longer tested: Python < 3.9; scenarios kept, not run) | – |
+
+There are no scenarios (vSphere templates) for newer distributions such as Ubuntu 24.04 yet.
 
 ## Compatibility
 
@@ -202,7 +206,7 @@ with their own kernels (cgroups, kernel modules, iptables of the cluster network
 | 1.3.0 | 1.0.0 | – | AWX based execution |
 | 1.4.0 | – | – | not part of the default import |
 | 1.5.0 | 1.1.0 | 1.0 | `ansible_service`; development import |
-| 1.5.0 | `main` (next release) | 1.0 | `ansible_service`; ansible-core 2.22 (targets need Python >= 3.9) |
+| 1.5.0 | 2.0.0 | 1.0 | `ansible_service`; ansible-core 2.22 (targets need Python >= 3.9) |
 
 From SLM 1.5.0 on, compatibility follows the playbook contract (`playbookContract` in `capability.json`): a capability
 is compatible if its contract has the same major version as the one of the SLM and a minor version less than or equal

@@ -7,40 +7,11 @@
 def testImageRepository = "ghcr.io/eclipse-slm/ansible-ee-k3s"
 def testImage = env.MOLECULE_TEST_IMAGE ?: "${testImageRepository}:${env.TAG_NAME ?: 'main'}-molecule"
 
+// Targets need Python >= 3.9 (ansible-core 2.22): Ubuntu 18.04/20.04 and CentOS 7/8 are no longer tested. The VMs
+// are created from vSphere templates; there are scenarios (and templates) only for Ubuntu 22.04 among the supported
+// distributions.
 def scenarios = [
-    "ubuntu1804" : [
-            ["setup",   "install"],
-            ["setup",   "scaleup"],
-            ["setup",   "scaledown"],
-            ["use",     "deploy"],
-            ["use",     "undeploy"],
-            ["setup",   "uninstall"],
-    ],
-    "ubuntu2004": [
-            ["setup",   "install"],
-            ["setup",   "scaleup"],
-            ["setup",   "scaledown"],
-            ["use",     "deploy"],
-            ["use",     "undeploy"],
-            ["setup",   "uninstall"],
-    ],
     "ubuntu2204" : [
-            ["setup",   "install"],
-            ["setup",   "scaleup"],
-            ["setup",   "scaledown"],
-            ["use",     "deploy"],
-            ["use",     "undeploy"],
-            ["setup",   "uninstall"],
-    ],
-    "centos7" : [
-            ["setup",   "install"],
-            ["setup",   "scaleup"],
-            ["setup",   "scaledown"],
-            ["use",     "deploy"],
-            ["use",     "undeploy"],
-            ["setup",   "uninstall"],
-    ],
-    "centos8" : [
             ["setup",   "install"],
             ["setup",   "scaleup"],
             ["setup",   "scaledown"],
