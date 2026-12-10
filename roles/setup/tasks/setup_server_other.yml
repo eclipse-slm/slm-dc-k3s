@@ -12,8 +12,8 @@
     state: stopped
     name: "firewalld"
 
-- name: Include tasks file for downloading install script
-  ansible.builtin.include_tasks: helper/download_install_script.yml
+- name: Lookup cgroup version
+  ansible.builtin.include_tasks: helper/get_cgroup_version.yml
 
 - name: Include tasks file for downloading install script
   ansible.builtin.include_tasks: helper/download_install_script.yml
@@ -28,6 +28,11 @@
     ip_first_server: "{{ hostvars[groups['k3s_server'] | first]['ansible_facts']['default_ipv4']['address'] }}"
     k3s_token: "{{ node_token_slurp['content'] | b64decode | trim }}"
 
+- name: Lookup K3s version to install
+  ansible.builtin.include_tasks: helper/get_cluster_version.yml
+  vars:
+    k3s_role: server
+
 - name: Check if token file exists
   ansible.builtin.stat:
     path: "{{ token_file_dest }}"
@@ -41,4 +46,5 @@
     K3S_URL: "https://{{ ip_first_server }}:6443"
     K3S_TOKEN: "{{ k3s_token }}"
     INSTALL_K3S_EXEC: "server {{ k3s_exec | default('') }}"
+    INSTALL_K3S_VERSION: "{{ k3s_install_version }}"
   until: output_install.rc == 0

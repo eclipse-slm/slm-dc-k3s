@@ -1,0 +1,42 @@
+---
+# Sets k3s_install_version for a server joining or an agent: the version the first server runs. On a host with cgroup
+# v1 an agent falls back to k3s_version_cgroup_v1 (a kubelet may be up to three minor versions older than the
+# servers); a server must have the version of the cluster.
+- name: Lookup K3s version of the first server
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  delegate_to: "{{ groups['k3s_server'] | first }}"
+  changed_when: false
+  register: k3s_server_version_output
+
+- name: Set K3s version of the cluster
+  ansible.builtin.set_fact:
+    k3s_cluster_version: "{{ k3s_server_version_output.stdout | regex_search('v[0-9]+\\.[0-9]+\\.[0-9]+\\+k3s[0-9]+') }}"
+
+- name: Check that the K3s version of the first server was found
+  ansible.builtin.assert:
+    that:
+      - k3s_cluster_version | length > 0
+    fail_msg: "Could not read the K3s version of the first server from: {{ k3s_server_version_output.stdout }}"
+
+- name: Set K3s version to install
+  vars:
+    cluster_minor: "{{ k3s_cluster_version | regex_replace('^v1\\.([0-9]+)\\..*$', '\\1') | int }}"
+    cgroup_v1_minor: "{{ k3s_version_cgroup_v1 | regex_replace('^v1\\.([0-9]+)\\..*$', '\\1') | int }}"
+    use_cgroup_v1_version: "{{ cgroup_version == 'v1' and (cluster_minor | int) > (cgroup_v1_minor | int) }}"
+  ansible.builtin.set_fact:
+    k3s_install_version: "{{ k3s_version_cgroup_v1 if use_cgroup_v1_version | bool else k3s_cluster_version }}"
+    k3s_version_skew: "{{ (cluster_minor | int) - (cgroup_v1_minor | int) if use_cgroup_v1_version | bool else 0 }}"
+
+- name: Check that the host can join the cluster
+  ansible.builtin.assert:
+    that:
+      - k3s_role == 'agent' or k3s_install_version == k3s_cluster_version
+      - k3s_version_skew | int <= 3
+    fail_msg: >-
+      {{ inventory_hostname }} uses cgroup v1 and can run at most K3s {{ k3s_version_cgroup_v1 }}, but the cluster runs
+      {{ k3s_cluster_version }} ({{ 'servers need the version of the cluster' if k3s_role != 'agent'
+      else 'an agent may be at most three minor versions older' }}). Switch the host to cgroup v2.
+
+- name: Print K3s version to install
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} installs K3s {{ k3s_install_version }} (cluster: {{ k3s_cluster_version }})"

@@ -5,3 +5,8 @@ uninstall_script_server_dest: /usr/local/bin/k3s-uninstall.sh
 uninstall_script_agent_dest: /usr/local/bin/k3s-agent-uninstall.sh
 token_base_path: /var/lib/rancher/k3s
 token_file_dest: "{{ token_base_path }}/server/node-token"
+# K3s version of the cluster: the first server installs it, the other servers and the agents install the version the
+# first server actually runs (so a later SCALE_UP joins with the cluster's version, not a newer default).
+k3s_version: v1.37.3+k3s1
+# Kubernetes 1.35+ no longer runs on cgroup v1: hosts with cgroup v1 get the last minor version that does.
+k3s_version_cgroup_v1: v1.34.13+k3s1

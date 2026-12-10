@@ -22,17 +22,23 @@ it with its node token and its default IPv4 address.
   OS 12+ and Ubuntu; `/boot/cmdline.txt` on older Raspberry Pi OS) and reboots the host, only if the parameters were
   added; on CentOS, stops `firewalld`.
   - first server: installs pip and the Python package `kubernetes` (needed by DEPLOY / UNDEPLOY) and installs K3s with
-    `server --cluster-init`,
-  - other servers: join as `server`,
-  - agents: join as agent with K3s `v1.36.0+k3s1` (`v1.34.7+k3s1` on hosts with cgroup v1).
+    `server --cluster-init` in version `k3s_version` (default `v1.37.3+k3s1`; `k3s_version_cgroup_v1`, default
+    `v1.34.13+k3s1`, on a host with cgroup v1, because Kubernetes 1.35+ no longer runs on cgroup v1),
+  - other servers: join as `server` with the version the first server runs (`k3s --version`); a server with cgroup v1
+    in a cluster newer than `k3s_version_cgroup_v1` fails,
+  - agents: join as agent with the version the first server runs; on a host with cgroup v1 with
+    `k3s_version_cgroup_v1` if the cluster is newer (at most three minor versions older than the cluster, otherwise
+    the job fails).
 
-  The servers get the version of the default channel of the installer. Hosts that already run K3s are skipped.
+  All nodes thus run the version of the first server, also when SCALE_UP adds an agent to a cluster that was installed
+  with an older default. Hosts that already run K3s are skipped.
   Result: the kubeconfig of the cluster, with the address (`ansible_host`) of the first server instead of `127.0.0.1`,
   as secret output `kube_conf` (`set_stats` key `slm_secret_outputs.kube_conf`); the SLM stores it in Vault
   (`resources/<clusterId>`).
 - **UNINSTALL** (`uninstall.yml`): runs the K3s uninstall scripts (`k3s-agent-uninstall.sh`, `k3s-uninstall.sh`) on
   all servers and agents.
-- **SCALE_UP** (`scaleup.yml`): installs K3s as agent on the hosts in `scale_target` and joins them to the cluster.
+- **SCALE_UP** (`scaleup.yml`): installs K3s as agent (in the version of the first server, see INSTALL) on the hosts in
+  `scale_target` and joins them to the cluster.
 - **SCALE_DOWN** (`scaledown.yml`): uninstalls K3s on the hosts in `scale_target`, then cordons and deletes their nodes
   via `kubectl` on the first server.
 - **DEPLOY** (`deploy.yml`, role `use`, on the first server): creates the namespace `service_id` and applies
@@ -53,7 +59,8 @@ deployment type `KUBERNETES`; all hosts use the connection type `ssh`.
 | Action | Variable | Description |
 |---|---|---|
 | INSTALL, SCALE_UP | `k3s_exec` (optional) | Additional arguments for `k3s server` / `k3s agent` |
-| INSTALL, SCALE_UP | `k3s_version` (optional) | K3s version of the agents, e.g. `v1.36.0+k3s1` |
+| INSTALL | `k3s_version` (optional) | K3s version of the cluster (installed on the first server, the other nodes follow it), default `v1.37.3+k3s1` |
+| INSTALL, SCALE_UP | `k3s_version_cgroup_v1` (optional) | K3s version for hosts with cgroup v1, default `v1.34.13+k3s1` |
 | DEPLOY | `service_id` | Id of the service instance; used as namespace |
 | DEPLOY | `manifest_file` | Content of the Kubernetes manifest file (one or more YAML documents) |
 | UNDEPLOY | `service_id` | Id of the service instance whose namespace is deleted |
